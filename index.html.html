@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kerajaan Angka Ajaib ✨ - Belajar Perkalian</title>
+
+<!--
+  Font "Baloo 2" (judul/display, bulat & ceria) dan "Nunito" (teks biasa, mudah dibaca)
+  diambil dari Google Fonts. Jika komputer offline, browser otomatis memakai
+  font cadangan (fallback) yang tetap bulat & ramah anak (lihat --font-display / --font-body di CSS).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ======================================================================
+     🎨 PALET WARNA "KERAJAAN AJAIB" — GANTI DI SINI UNTUK UBAH SELURUH TAMPILAN
+     Semua warna dikumpulkan dalam CSS Variables (custom properties) supaya
+     Ayah/Bunda tinggal ganti nilai HEX di satu tempat ini saja.
+     ====================================================================== */
+  :root{
+    /* --- Warna dasar & latar --- */
+    --color-bg-main: #FFF6FB;        /* latar utama: pink susu sangat lembut */
+    --color-bg-card: #FFFFFF;        /* dasar kartu/panel */
+    --color-bg-panel-soft: #F6EFFF;  /* panel lembut ungu pastel */
+
+    /* --- Warna utama tema magical --- */
+    --color-primary: #B983FF;        /* ungu ajaib (tombol utama, aksen) */
+    --color-primary-dark: #8E5CD9;   /* ungu lebih tua untuk hover/teks kontras */
+    --color-secondary: #FF9CDA;      /* pink permen karet */
+    --color-accent-gold: #FFC857;    /* emas bintang (aksen, skor) */
+    --color-mint: #7FE7C4;           /* mint segar (jawaban benar) */
+
+    /* --- Warna highlight tabel perkalian --- */
+    --color-highlight-row: #FFD9F0;  /* baris menyala: pink lembut */
+    --color-highlight-col: #E3D4FF;  /* kolom menyala: ungu lembut */
+    --color-highlight-cell: #FFC857; /* sel perpotongan: emas terang */
+    --color-header-cell: #B983FF;    /* sel angka header (baris atas & kolom kiri) */
+
+    /* --- Warna teks --- */
+    --color-text-dark: #5B3A70;      /* teks utama: plum tua, kontras tinggi tapi lembut */
+    --color-text-soft: #8A6BA8;      /* teks sekunder/keterangan */
+    --color-text-onprimary: #FFFFFF; /* teks di atas warna primary/gelap */
+
+    /* --- Warna feedback kuis --- */
+    --color-correct: #3DBE8B;        /* teks "Wah, kamu hebat!" */
+    --color-correct-bg: #E1FBF1;     /* latar kartu saat benar */
+    --color-wrong: #E8795A;          /* teks penyemangat saat salah (bukan merah tajam, coral lembut) */
+    --color-wrong-bg: #FFEFE8;       /* latar kartu saat salah */
+
+    /* --- Tipografi --- */
+    --font-display: 'Baloo 2', ui-rounded, 'Comic Sans MS', sans-serif; /* judul & angka besar */
+    --font-body: 'Nunito', ui-rounded, sans-serif;                       /* teks biasa */
+
+    /* --- Bentuk & bayangan --- */
+    --radius-lg: 28px;
+    --radius-md: 18px;
+    --radius-sm: 10px;
+    --shadow-soft: 0 10px 30px rgba(185, 131, 255, 0.18);
+    --shadow-cell: 0 3px 8px rgba(139, 87, 176, 0.12);
+  }
+
+  /* ======================================================================
+     🖼️ AREA PLACEHOLDER GAMBAR — cari komentar "GANTI GAMBAR DI SINI"
+     untuk menemukan semua tempat yang mudah ditukar dengan asetmu sendiri.
+     ====================================================================== */
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family: var(--font-body);
+    color: var(--color-text-dark);
+
+    /* GANTI GAMBAR DI SINI (1/5): Latar belakang seluruh halaman.
+       Saat ini memakai gradasi warna pastel + bintang CSS.
+       Untuk memakai gambar sinematik buatanmu sendiri, aktifkan baris
+       background-image di bawah dan arahkan ke file gambarmu, misalnya:
+       background-image: url('assets/background-kerajaan.png');
+       background-size: cover;
+       background-position: center;
+       background-attachment: fixed;
+    */
+    background-color: var(--color-bg-main);
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255,156,218,0.25) 0%, transparent 45%),
+      radial-gradient(circle at 90% 10%, rgba(185,131,255,0.25) 0%, transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(127,231,196,0.20) 0%, transparent 45%);
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* Bintang-bintang kecil berkelip di latar sebagai dekorasi ringan */
+  .bintang-dekor{
+    position:fixed;
+    color: var(--color-accent-gold);
+    opacity:0.8;
+    animation: kelip 2.4s ease-in-out infinite;
+    pointer-events:none;
+    z-index:0;
+    user-select:none;
+  }
+  @keyframes kelip{
+    0%,100%{ opacity:0.25; transform: scale(0.8) rotate(0deg); }
+    50%{ opacity:0.9; transform: scale(1.15) rotate(15deg); }
+  }
+
+  .wrapper{
+    position:relative;
+    z-index:1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    text-align:center;
+    margin-bottom: 22px;
+  }
+
+  .logo-slot{
+    /* GANTI GAMBAR DI SINI (2/5): Logo / maskot utama aplikasi.
+       Ganti atribut src pada tag <img id="app-logo"> di HTML di bawah
+       dengan logo 3D atau ilustrasi maskotmu (contoh: assets/logo-3d.png).
+       Ukuran yang disarankan: persegi, minimal 300x300px, latar transparan (PNG). */
+    width: 92px;
+    height: 92px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 44px;
+    box-shadow: var(--shadow-soft);
+    overflow:hidden;
+  }
+  .logo-slot img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+
+  h1{
+    font-family: var(--font-display);
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight:800;
+    color: var(--color-primary-dark);
+    margin: 4px 0 4px;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.6);
+  }
+  .subjudul{
+    font-size: 15px;
+    color: var(--color-text-soft);
+    font-weight:700;
+  }
+
+  /* ---------- TAB NAVIGASI MODE ---------- */
+  .tab-nav{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin: 22px 0 20px;
+    flex-wrap:wrap;
+  }
+  .tab-btn{
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight:700;
+    color: var(--color-primary-dark);
+    background: var(--color-bg-card);
+    border: 3px solid var(--color-primary);
+    border-radius: 999px;
+    padding: 10px 22px;
+    cursor:pointer;
+    transition: all 0.25s ease;
+    box-shadow: var(--shadow-cell);
+  }
+  .tab-btn:hover{ transform: translateY(-2px) scale(1.03); }
+  .tab-btn.active{
+    background: var(--color-primary);
+    color: var(--color-text-onprimary);
+  }
+
+  .mode-section{ display:none; animation: muncul 0.4s ease; }
+  .mode-section.active{ display:block; }
+  @keyframes muncul{
+    from{ opacity:0; transform: translateY(10px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* ======================================================================
+     MODE 1: TABEL PYTHAGORAS
+     ====================================================================== */
+  .kartu{
+    background: var(--color-bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    padding: 20px;
+  }
+
+  .keterangan-mode{
+    text-align:center;
+    font-weight:700;
+    color: var(--color-text-soft);
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+
+  .tabel-scroll{
+    overflow-x:auto;
+    padding-bottom: 6px;
+  }
+
+  table.tabel-perkalian{
+    border-collapse: separate;
+    border-spacing: 4px;
+    margin: 0 auto;
+  }
+
+  table.tabel-perkalian td, table.tabel-perkalian th{
+    width: 42px;
+    height: 42px;
+    text-align:center;
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size: 14px;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    user-select:none;
+  }
+
+  th.sudut{
+    background: var(--color-primary-dark);
+    color: var(--color-text-onprimary);
+    font-size: 18px;
+  }
+
+  th.label-angka{
+    background: var(--color-header-cell);
+    color: var(--color-text-onprimary);
+    box-shadow: var(--shadow-cell);
+    cursor:default;
+  }
+
+  td.sel-hasil{
+    background: var(--color-bg-panel-soft);
+    color: var(--color-text-dark);
+    cursor: pointer;
+    box-shadow: var(--shadow-cell);
+  }
+
+  /* Highlight baris & kolom yang sedang aktif (hover / klik) */
+  td.sel-hasil.highlight-baris,
+  td.sel-hasil.highlight-kolom{
+    background: var(--color-highlight-row);
+    transform: translateY(-1px);
+  }
+  th.label-angka.highlight-baris,
+  th.label-angka.highlight-kolom{
+    background: var(--color-secondary);
+  }
+
+  /* Sel perpotongan baris & kolom = hasil perkalian yang sedang disorot */
+  td.sel-hasil.highlight-pusat{
+    background: var(--color-highlight-cell);
+    color: var(--color-text-dark);
+    transform: scale(1.15);
+    box-shadow: 0 6px 14px rgba(255,200,87,0.55);
+    z-index: 2;
+    position:relative;
+  }
+
+  /* ======================================================================
+     MODE 2: KUIS INTERAKTIF / FLASHCARD
+     ====================================================================== */
+  .baris-kontrol{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 12px;
+    justify-content:center;
+    align-items:center;
+    margin-bottom: 20px;
+  }
+
+  label.label-dropdown{
+    font-weight:800;
+    color: var(--color-primary-dark);
+    font-size: 14px;
+  }
+
+  select#pilih-angka{
+    font-family: var(--font-body);
+    font-weight:700;
+    font-size: 15px;
+    color: var(--color-text-dark);
+    background: var(--color-bg-panel-soft);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    cursor:pointer;
+  }
+
+  .skor-papan{
+    display:flex;
+    gap: 10px;
+    justify-content:center;
+    margin-bottom: 18px;
+    flex-wrap:wrap;
+  }
+  .skor-chip{
+    background: linear-gradient(135deg, var(--color-accent-gold), #FFE1A3);
+    color: #7A5300;
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size: 15px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    box-shadow: var(--shadow-cell);
+  }
+  .skor-chip.streak{
+    background: linear-gradient(135deg, var(--color-secondary), #FFC2E8);
+    color: #A13E7A;
+  }
+
+  .kartu-soal{
+    background: var(--color-bg-panel-soft);
+    border-radius: var(--radius-lg);
+    padding: 30px 20px;
+    text-align:center;
+    transition: background-color 0.3s ease, transform 0.15s ease;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* Animasi getar lembut saat jawaban salah (bukan warna merah tajam, hanya guncangan halus) */
+  .kartu-soal.goyang{ animation: goyang-halus 0.4s ease; }
+  @keyframes goyang-halus{
+    0%,100%{ transform: translateX(0); }
+    25%{ transform: translateX(-6px); }
+    75%{ transform: translateX(6px); }
+  }
+
+  .kartu-soal.benar{ background: var(--color-correct-bg); }
+  .kartu-soal.salah{ background: var(--color-wrong-bg); }
+
+  .maskot-slot{
+    /* GANTI GAMBAR DI SINI (3/5): Maskot reaksi saat kuis (misalnya kucing/unicorn).
+       Ganti src pada <img id="maskot-img"> di bawah dengan ilustrasi maskotmu.
+       Sediakan 3 versi bila perlu (netral/senang/semangat) dan ganti lewat JS
+       pada fungsi tampilkanUmpanBalik() di bagian <script>. */
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 8px;
+    font-size: 54px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .maskot-slot img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:none; /* munculkan otomatis (display:block) via JS/CSS bila src valid diisi */
+  }
+
+  .teks-soal{
+    font-family: var(--font-display);
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight:800;
+    color: var(--color-primary-dark);
+    margin: 6px 0 20px;
+  }
+
+  .baris-jawaban{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  input#jawaban-user{
+    width: 110px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    text-align:center;
+    padding: 10px 8px;
+    border: 3px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    outline:none;
+    color: var(--color-text-dark);
+    background: var(--color-bg-card);
+  }
+  input#jawaban-user:focus{
+    border-color: var(--color-secondary);
+    box-shadow: 0 0 0 4px rgba(255,156,218,0.35);
+  }
+
+  button#tombol-cek{
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight:700;
+    color: var(--color-text-onprimary);
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    border:none;
+    border-radius: var(--radius-sm);
+    padding: 12px 28px;
+    cursor:pointer;
+    box-shadow: var(--shadow-cell);
+    transition: transform 0.15s ease;
+  }
+  button#tombol-cek:hover{ transform: translateY(-2px) scale(1.03); }
+  button#tombol-cek:active{ transform: translateY(0) scale(0.97); }
+
+  .pesan-umpan-balik{
+    margin-top: 18px;
+    min-height: 28px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight:700;
+  }
+  .pesan-umpan-balik.benar{ color: var(--color-correct); }
+  .pesan-umpan-balik.salah{ color: var(--color-wrong); }
+
+  /* ---------- EFEK KONFETI & BINTANG (partikel) ---------- */
+  .partikel{
+    position: fixed;
+    top: -20px;
+    z-index: 999;
+    pointer-events:none;
+    font-size: 22px;
+    animation: jatuh linear forwards;
+  }
+  @keyframes jatuh{
+    to{
+      transform: translateY(105vh) rotate(360deg);
+      opacity: 0.2;
+    }
+  }
+
+  footer{
+    text-align:center;
+    margin-top: 30px;
+    font-size: 12px;
+    color: var(--color-text-soft);
+  }
+
+  @media (max-width: 480px){
+    table.tabel-perkalian td, table.tabel-perkalian th{
+      width: 32px; height: 32px; font-size: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Beberapa bintang dekoratif melayang di latar (posisi acak lewat JS) -->
+<div id="kontainer-bintang-dekor"></div>
+
+<div class="wrapper">
+
+  <header>
+    <div class="logo-slot">
+      <!-- GANTI GAMBAR DI SINI (2/5): ganti src berikut dengan logo 3D buatanmu.
+           Jika src tidak ditemukan, emoji 👑 akan tetap tampil sebagai cadangan. -->
+      <img id="app-logo" src="assets/logo-3d.png" alt="Logo Kerajaan Angka Ajaib"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='👑';">
+    </div>
+    <h1>Kerajaan Angka Ajaib ✨</h1>
+    <p class="subjudul">Petualangan Menghafal Perkalian 1–10</p>
+  </header>
+
+  <!-- ---------- NAVIGASI MODE ---------- -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" id="tab-belajar" onclick="gantiMode('belajar')">📖 Mode Belajar</button>
+    <button class="tab-btn" id="tab-kuis" onclick="gantiMode('kuis')">🎮 Mode Kuis</button>
+  </nav>
+
+  <!-- ======================================================================
+       MODE 1: TABEL PYTHAGORAS
+       ====================================================================== -->
+  <section id="mode-belajar" class="mode-section active">
+    <div class="kartu">
+      <p class="keterangan-mode">Sentuh atau arahkan kursor ke kotak angka untuk melihat pola perkaliannya ✨</p>
+      <div class="tabel-scroll">
+        <table class="tabel-perkalian" id="tabel-pythagoras">
+          <!-- Tabel akan dibuat otomatis lewat JavaScript (buatTabelPythagoras) -->
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MODE 2: KUIS INTERAKTIF
+       ====================================================================== -->
+  <section id="mode-kuis" class="mode-section">
+    <div class="kartu">
+
+      <div class="baris-kontrol">
+        <label class="label-dropdown" for="pilih-angka">Latihan perkalian angka:</label>
+        <select id="pilih-angka" onchange="mulaiSoalBaru()">
+          <option value="acak">🎲 Acak Semua</option>
+          <!-- Opsi 1-10 ditambahkan otomatis lewat JavaScript -->
+        </select>
+      </div>
+
+      <div class="skor-papan">
+        <div class="skor-chip">⭐ Skor Bintang: <span id="skor-nilai">0</span></div>
+        <div class="skor-chip streak">🔥 Streak: <span id="streak-nilai">0</span></div>
+      </div>
+
+      <div class="kartu-soal" id="kartu-soal">
+        <div class="maskot-slot" id="maskot-slot">
+          <!-- GANTI GAMBAR DI SINI (3/5): maskot reaksi kuis.
+               src dapat diganti lewat JS di variabel ALAMAT_MASKOT di bagian <script>. -->
+          <img id="maskot-img" src="assets/maskot-netral.png" alt="Maskot"
+               onerror="this.style.display='none';">
+          <span id="maskot-emoji">🦄</span>
+        </div>
+
+        <p class="teks-soal" id="teks-soal">? x ? = ?</p>
+
+        <div class="baris-jawaban">
+          <input type="number" id="jawaban-user" placeholder="..." autocomplete="off"
+                 onkeydown="if(event.key==='Enter'){cekJawaban();}">
+          <button id="tombol-cek" onclick="cekJawaban()">Cek ✔</button>
+        </div>
+
+        <p class="pesan-umpan-balik" id="pesan-umpan-balik"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Dibuat dengan 💜 untuk petualang cilik penakluk angka.
+  </footer>
+</div>
+
+<script>
+  /* ========================================================================
+     BAGIAN JAVASCRIPT
+     Semua logika interaktif: highlight tabel, dropdown, soal acak, cek jawaban,
+     skor/streak, serta efek konfeti & bintang.
+     ======================================================================== */
+
+  /* ---------- 0. Dekorasi bintang latar (murni visual, boleh diubah bebas) ---------- */
+  (function buatBintangDekorasi(){
+    const kontainer = document.getElementById('kontainer-bintang-dekor');
+    const jumlahBintang = 14;
+    for(let i=0;i<jumlahBintang;i++){
+      const b = document.createElement('div');
+      b.className = 'bintang-dekor';
+      b.textContent = '✦';
+      b.style.left = Math.random()*100 + 'vw';
+      b.style.top = Math.random()*100 + 'vh';
+      b.style.fontSize = (10 + Math.random()*14) + 'px';
+      b.style.animationDelay = (Math.random()*2) + 's';
+      kontainer.appendChild(b);
+    }
+  })();
+
+  /* ---------- 1. Navigasi ganti mode (Belajar <-> Kuis) ---------- */
+  function gantiMode(mode){
+    document.getElementById('mode-belajar').classList.toggle('active', mode==='belajar');
+    document.getElementById('mode-kuis').classList.toggle('active', mode==='kuis');
+    document.getElementById('tab-belajar').classList.toggle('active', mode==='belajar');
+    document.getElementById('tab-kuis').classList.toggle('active', mode==='kuis');
+  }
+
+  /* ---------- 2. Membuat Tabel Pythagoras 10x10 secara otomatis ---------- */
+  function buatTabelPythagoras(){
+    const tabel = document.getElementById('tabel-pythagoras');
+    tabel.innerHTML = '';
+
+    // Baris header atas (angka 1-10)
+    const trHeader = document.createElement('tr');
+    const thSudut = document.createElement('th');
+    thSudut.className = 'sudut';
+    thSudut.textContent = '×';
+    trHeader.appendChild(thSudut);
+
+    for(let kolom=1; kolom<=10; kolom++){
+      const th = document.createElement('th');
+      th.className = 'label-angka';
+      th.dataset.kolom = kolom;
+      th.textContent = kolom;
+      trHeader.appendChild(th);
+    }
+    tabel.appendChild(trHeader);
+
+    // Baris-baris isi (baris 1-10)
+    for(let baris=1; baris<=10; baris++){
+      const tr = document.createElement('tr');
+
+      const thBaris = document.createElement('th');
+      thBaris.className = 'label-angka';
+      thBaris.dataset.baris = baris;
+      thBaris.textContent = baris;
+      tr.appendChild(thBaris);
+
+      for(let kolom=1; kolom<=10; kolom++){
+        const td = document.createElement('td');
+        td.className = 'sel-hasil';
+        td.dataset.baris = baris;
+        td.dataset.kolom = kolom;
+        td.textContent = baris*kolom;
+
+        // Saat kursor masuk (hover) -> nyalakan baris & kolom terkait
+        td.addEventListener('mouseenter', () => soroti(baris, kolom));
+        td.addEventListener('mouseleave', () => hapusSorotan());
+        // Saat diklik/disentuh (untuk layar sentuh anak) -> tetap menyala
+        td.addEventListener('click', () => soroti(baris, kolom));
+
+        tr.appendChild(td);
+      }
+      tabel.appendChild(tr);
+    }
+  }
+
+  // Menyalakan (highlight) seluruh baris & kolom yang terhubung dengan sel yang disentuh
+  function soroti(baris, kolom){
+    hapusSorotan();
+
+    // Sorot semua sel pada baris yang sama
+    document.querySelectorAll(`td.sel-hasil[data-baris="${baris}"]`).forEach(sel=>{
+      sel.classList.add('highlight-baris');
+    });
+    // Sorot semua sel pada kolom yang sama
+    document.querySelectorAll(`td.sel-hasil[data-kolom="${kolom}"]`).forEach(sel=>{
+      sel.classList.add('highlight-kolom');
+    });
+    // Sorot label angka header yang terkait (baris atas & kolom kiri)
+    document.querySelectorAll(`th.label-angka[data-kolom="${kolom}"], th.label-angka[data-baris="${baris}"]`)
+      .forEach(sel=> sel.classList.add(sel.dataset.kolom==kolom ? 'highlight-kolom' : 'highlight-baris'));
+
+    // Sorot khusus sel hasil perkalian (perpotongan) dengan warna emas
+    const selPusat = document.querySelector(`td.sel-hasil[data-baris="${baris}"][data-kolom="${kolom}"]`);
+    if(selPusat) selPusat.classList.add('highlight-pusat');
+  }
+
+  function hapusSorotan(){
+    document.querySelectorAll('.highlight-baris, .highlight-kolom, .highlight-pusat')
+      .forEach(sel => sel.classList.remove('highlight-baris','highlight-kolom','highlight-pusat'));
+  }
+
+  /* ---------- 3. Mengisi dropdown pilihan angka kuis (1-10) ---------- */
+  function isiDropdownAngka(){
+    const dropdown = document.getElementById('pilih-angka');
+    for(let n=1; n<=10; n++){
+      const opsi = document.createElement('option');
+      opsi.value = n;
+      opsi.textContent = '✨ Perkalian ' + n;
+      dropdown.appendChild(opsi);
+    }
+  }
+
+  /* ---------- 4. Logika Kuis: buat soal acak, cek jawaban, skor & streak ---------- */
+  let angkaSaatIni = 0;   // faktor pertama soal aktif
+  let angkaKedua   = 0;   // faktor kedua soal aktif
+  let jawabanBenar = 0;
+  let skor = 0;
+  let streak = 0;
+
+  // GANTI GAMBAR DI SINI (4/5): jika ingin maskot berubah gambar (bukan hanya emoji)
+  // saat benar/salah, isi alamat file gambar pada objek berikut, misalnya:
+  // netral: 'assets/maskot-netral.png', senang: 'assets/maskot-senang.png', semangat: 'assets/maskot-semangat.png'
+  const ALAMAT_MASKOT = {
+    netral: 'assets/maskot-netral.png',
+    senang: 'assets/maskot-senang.png',
+    semangat: 'assets/maskot-semangat.png'
+  };
+  const EMOJI_MASKOT = { netral: '🦄', senang: '🥳', semangat: '💪' };
+
+  function mulaiSoalBaru(){
+    const pilihan = document.getElementById('pilih-angka').value;
+
+    angkaSaatIni = (pilihan === 'acak')
+      ? Math.floor(Math.random()*10) + 1
+      : parseInt(pilihan, 10);
+
+    angkaKedua = Math.floor(Math.random()*10) + 1;
+    jawabanBenar = angkaSaatIni * angkaKedua;
+
+    document.getElementById('teks-soal').textContent = `${angkaSaatIni} x ${angkaKedua} = ?`;
+    document.getElementById('pesan-umpan-balik').textContent = '';
+    document.getElementById('pesan-umpan-balik').className = 'pesan-umpan-balik';
+    document.getElementById('kartu-soal').classList.remove('benar','salah');
+
+    const input = document.getElementById('jawaban-user');
+    input.value = '';
+    input.focus();
+
+    tampilkanMaskot('netral');
+  }
+
+  function tampilkanMaskot(kondisi){
+    document.getElementById('maskot-img').src = ALAMAT_MASKOT[kondisi];
+    document.getElementById('maskot-emoji').textContent = EMOJI_MASKOT[kondisi];
+  }
+
+  function cekJawaban(){
+    const input = document.getElementById('jawaban-user');
+    const nilaiJawaban = parseInt(input.value, 10);
+    const kartuSoal = document.getElementById('kartu-soal');
+    const pesan = document.getElementById('pesan-umpan-balik');
+
+    if(isNaN(nilaiJawaban)){
+      pesan.textContent = 'Yuk, isi dulu jawabannya ya! 😊';
+      pesan.className = 'pesan-umpan-balik salah';
+      return;
+    }
+
+    if(nilaiJawaban === jawabanBenar){
+      // ---- Jawaban BENAR ----
+      skor += 10;
+      streak += 1;
+      document.getElementById('skor-nilai').textContent = skor;
+      document.getElementById('streak-nilai').textContent = streak;
+
+      pesan.textContent = 'Wah, kamu hebat! 🎉';
+      pesan.className = 'pesan-umpan-balik benar';
+      kartuSoal.classList.remove('salah');
+      kartuSoal.classList.add('benar');
+      tampilkanMaskot(streak >= 3 ? 'semangat' : 'senang');
+
+      ledakkanKonfeti();
+
+      // Lanjut ke soal berikutnya setelah jeda singkat agar anak sempat melihat perayaan
+      setTimeout(mulaiSoalBaru, 1400);
+
+    } else {
+      // ---- Jawaban SALAH: soal TIDAK berganti sampai benar ----
+      streak = 0;
+      document.getElementById('streak-nilai').textContent = streak;
+
+      pesan.textContent = 'Ups, hampir! Yuk, coba lagi ya! 💪';
+      pesan.className = 'pesan-umpan-balik salah';
+      kartuSoal.classList.remove('benar');
+      kartuSoal.classList.add('salah');
+      tampilkanMaskot('netral');
+
+      // Animasi getar halus sebagai penanda (bukan warna merah tajam / menghakimi)
+      kartuSoal.classList.remove('goyang');
+      void kartuSoal.offsetWidth; // memaksa reflow agar animasi bisa diulang
+      kartuSoal.classList.add('goyang');
+
+      input.value = '';
+      input.focus();
+    }
+  }
+
+  /* ---------- 5. Efek Konfeti & Bintang saat jawaban benar ---------- */
+  // GANTI GAMBAR DI SINI (5/5): daftar emoji berikut bisa diganti dengan
+  // simbol lain (mis. karakter kerajaan favorit anakmu) untuk efek partikel.
+  const SIMBOL_KONFETI = ['🎉','⭐','✨','🌟','💖','🎊'];
+
+  function ledakkanKonfeti(){
+    const jumlahPartikel = 26;
+    for(let i=0; i<jumlahPartikel; i++){
+      const partikel = document.createElement('div');
+      partikel.className = 'partikel';
+      partikel.textContent = SIMBOL_KONFETI[Math.floor(Math.random()*SIMBOL_KONFETI.length)];
+      partikel.style.left = Math.random()*100 + 'vw';
+      partikel.style.animationDuration = (1.6 + Math.random()*1.2) + 's';
+      partikel.style.fontSize = (16 + Math.random()*14) + 'px';
+      document.body.appendChild(partikel);
+
+      // Bersihkan elemen partikel setelah animasi selesai agar tidak menumpuk di memori
+      setTimeout(() => partikel.remove(), 3000);
+    }
+  }
+
+  /* ---------- 6. Inisialisasi saat halaman dimuat ---------- */
+  buatTabelPythagoras();
+  isiDropdownAngka();
+  mulaiSoalBaru();
+</script>
+</body>
+</html>
